@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A utility bill calculator for Hajji Villa residents." />
+    <meta name="author" content="Abdur Rahman" />
+    <title>Hajji Villa Utility Calculator</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <!-- html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <body>
+    <main class="page">
+      <section class="container">
+        <article
+          class="calculator-card"
+          role="region"
+          aria-labelledby="calculatorTitle"
+        >
+          <header class="card-header">
+            <h1 id="calculatorTitle" class="title">
+              Hajji Villa Utility Calculator
+            </h1>
+            <p class="subtitle">
+              Calculate net payable per person for the selected month
+            </p>
+          </header>
+
+          <form
+            id="utilityForm"
+            class="form"
+            aria-describedby="instructions"
+          >
+            <p id="instructions" class="instructions" hidden>
+              Enter the values and press Calculate. Export results as image or
+              PDF after calculating.
+            </p>
+
+            <!-- Row: Month and Year -->
+            <div class="row row--month-year">
+              <div class="field field--month">
+                <label for="month">Month</label>
+                <select id="month" name="month" required>
+                  <option value="" disabled selected>Choose month</option>
+                  <option value="January">January</option>
+                  <option value="February">February</option>
+                  <option value="March">March</option>
+                  <option value="April">April</option>
+                  <option value="May">May</option>
+                  <option value="June">June</option>
+                  <option value="July">July</option>
+                  <option value="August">August</option>
+                  <option value="September">September</option>
+                  <option value="October">October</option>
+                  <option value="November">November</option>
+                  <option value="December">December</option>
+                </select>
+              </div>
+
+              <div class="field field--year">
+                <label for="year">Year</label>
+                <input
+                  id="year"
+                  name="year"
+                  type="number"
+                  min="2000"
+                  max="2100"
+                  placeholder="2025"
+                  value="2025"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Single-column inputs -->
+            <div class="row">
+              <div class="field">
+                <label for="gas">Gas Bill (৳)</label>
+                <input
+                  id="gas"
+                  name="gas"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="6480"
+                />
+                <small class="helper">Default: 6480</small>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="electric">Electric Bill (৳)</label>
+                <input
+                  id="electric"
+                  name="electric"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="1500"
+                />
+                <small class="helper">Individual = (total - 300) / 5</small>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="water">Water Bill (৳)</label>
+                <input
+                  id="water"
+                  name="water"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="Enter water bill"
+                />
+                <small class="helper">Individual = (total - 200) / 5</small>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="cc">City Corporation (৳)</label>
+                <input
+                  id="cc"
+                  name="cc"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="100"
+                />
+                <small class="helper"
+                  >This amount is taken as-is for each person.</small
+                >
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="others">Others (৳)</label>
+                <input
+                  id="others"
+                  name="others"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="0"
+                />
+                <small class="helper">Individual = total/500</small>
+              </div>
+            </div>
+
+            <!-- Action row -->
+            <div class="row actions-row">
+              <button id="calculateBtn" type="button" class="btn btn--primary">
+                Calculate
+              </button>
+              <button id="resetBtn" type="button" class="btn btn--muted">
+                Reset
+              </button>
+            </div>
+          </form>
+
+          <!-- Results card -->
+          <aside
+            id="resultsCard"
+            class="results-card"
+            aria-live="polite"
+            hidden
+          >
+            <div id="resultsContent">
+              <header class="results-header">
+                <h2 class="results-title">Hajji Villa: <span id="displayMonthYear">—</span> Bills</h2>
+              </header>
+
+              <div class="results-body">
+                <div class="result-row">
+                  <span class="label">Total (৳)</span>
+                  <span id="total" class="value">0</span>
+                </div>
+
+                <div class="result-row">
+                  <span class="label">Gas Bill (per person) (৳)</span>
+                  <span id="indGas" class="value">0</span>
+                </div>
+
+                <div class="result-row">
+                  <span class="label">Electric Bill (per person) (৳)</span>
+                  <span id="indElectric" class="value">0</span>
+                </div>
+
+                <div class="result-row">
+                  <span class="label">Water Bill (per person) (৳)</span>
+                  <span id="indWater" class="value">0</span>
+                </div>
+
+                <div class="result-row">
+                  <span class="label">City Corporation (per person) (৳)</span>
+                  <span id="indCC" class="value">0</span>
+                </div>
+
+                <div class="result-row">
+                  <span class="label">Other (per person) (৳)</span>
+                  <span id="indOthers" class="value">0</span>
+                </div>
+              </div>
+              <hr class="divider" />
+
+              <div class="result-row result-row--total">
+                <strong><span class="label">Net Payable Per Person (৳)</span></strong>
+                <span id="netPerPerson" class="value value--highlight">0</span>
+              </div>
+            </div>
+
+            <footer class="results-footer">
+              <button
+                id="exportImageBtn"
+                class="btn btn--secondary"
+                type="button"
+              >
+                Export as Image
+              </button>
+              <button
+                id="exportPdfBtn"
+                class="btn btn--secondary"
+                type="button"
+              >
+                Export as PDF
+              </button>
+            </footer>
+          </aside>
+
+          <footer class="card-footer">
+            <small class="disclaimer">Designed for Hajji Villa.</small>
+          </footer>
+        </article>
+      </section>
+    </main>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
